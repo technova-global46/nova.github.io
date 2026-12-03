@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nova CMS Admin | Strapi Tarzı Canlı Haber Yönetim Paneli</title>
+  <link rel="icon" href="assets/img/nova-logo.jpg" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            strapi: {
+              indigo: "#4945FF",
+              indigoDark: "#271FE0",
+              indigoSoft: "#F0F0FF",
+              sidebar: "#181826",
+              sidebarHover: "#212134",
+              canvas: "#F6F6F9"
+            },
+            nova: {
+              navy: "#0D2240",
+              orange: "#F26522"
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="assets/css/nova.css" />
+  <script src="galeri/galeri-listesi.js"></script>
+  <script src="data/haberler-store.js"></script>
+  <script src="data/admin-auth-store.js"></script>
+  <script src="assets/js/nova-data.js"></script>
+  <script src="assets/js/nova-cms-client.js"></script>
+</head>
+<body class="bg-[#F6F6F9] text-slate-900 antialiased min-h-screen">
+
+  <!-- ===================================================================
+       AŞAMA 1: HER GİRİŞTE ZORUNLU ŞİFRE EKRANI (OTURUM HATIRLANMAZ)
+  ==================================================================== -->
+  <div id="cmsLoginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#181826] via-[#0D2240] to-[#181826]">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-md w-full p-8 space-y-6">
+      <div class="text-center space-y-2">
+        <div class="w-16 h-14 rounded-2xl bg-nova-navy p-1 mx-auto shadow-lg ring-4 ring-indigo-50">
+          <img src="assets/img/nova-logo.jpg" alt="Prime Nova" class="w-full h-full object-cover rounded-xl" />
+        </div>
+        <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#F0F0FF] text-[#4945FF] text-[11px] font-extrabold uppercase tracking-wider">
+          <span>🔒 GÜVENLİ YÖNETİCİ GİRİŞİ</span>
+        </div>
+        <h1 class="text-2xl font-black text-slate-900">Nova CMS Yönetim Paneli</h1>
+        <p class="text-xs text-slate-500">Güvenliğiniz için panele her girişte şifre doğrulaması yapılır</p>
+      </div>
+
+      <!-- Yalnızca ilk kurulum yapılmamışsa gösterilen varsayılan giriş bilgisi -->
+      <div id="firstTimeDefaultBox" class="hidden rounded-2xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-950 space-y-1">
+        <div class="font-extrabold text-amber-800 flex items-center gap-1.5">
+          <span>⚡ İlk Kurulum (Varsayılan Giriş)</span>
+        </div>
+        <p class="leading-relaxed">
+          İlk giriş için kullanıcı adı: <code>admin</code> • şifre: <code>nova2026</code> girin. Giriş yaptıktan hemen sonra <strong>kendi özel şifrenizi oluşturmanız</strong> istenecektir.
+        </p>
+      </div>
+
+      <form id="cmsLoginForm" class="space-y-4" autocomplete="off">
+        <div>
+          <label for="loginUser" class="block text-xs font-extrabold text-slate-700 mb-1.5">Kullanıcı Adı</label>
+          <input id="loginUser" type="text" required autocomplete="off" placeholder="Kullanıcı adınızı girin" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:border-[#4945FF]" />
+        </div>
+        <div>
+          <label for="loginPass" class="block text-xs font-extrabold text-slate-700 mb-1.5">Şifre</label>
+          <div class="relative">
+            <input id="loginPass" type="password" required autocomplete="new-password" placeholder="Şifrenizi girin" class="w-full rounded-xl border border-slate-300 pl-4 pr-12 py-2.5 text-sm focus:outline-none focus:border-[#4945FF]" />
+            <button type="button" id="toggleLoginPassBtn" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 hover:text-slate-700">Göster</button>
+          </div>
+        </div>
+
+        <div id="loginError" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5"></div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-[#4945FF] hover:bg-[#271FE0] text-white font-extrabold text-sm transition shadow-lg">
+          Doğrula ve Giriş Yap
+        </button>
+      </form>
+
+      <div class="pt-3 border-t border-slate-100 text-center">
+        <a href="index.html" class="text-xs font-bold text-slate-500 hover:text-nova-orange">← Web Sitesine Dön</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       AŞAMA 2: VARSAYILAN GİRİŞ SONRASI ZORUNLU YENİ ŞİFRE OLUŞTURMA EKRANI
+  ==================================================================== -->
+  <div id="cmsForceSetupScreen" class="hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#181826] via-[#0D2240] to-[#181826]">
+    <div class="bg-white rounded-3xl shadow-2xl border-2 border-nova-orange max-w-md w-full p-8 space-y-6">
+      <div class="text-center space-y-2">
+        <div class="w-14 h-14 rounded-2xl bg-orange-50 text-nova-orange flex items-center justify-center mx-auto font-black text-2xl shadow-sm">
+          🔐
+        </div>
+        <span class="inline-block px-3 py-0.5 rounded-full bg-orange-100 text-nova-orangeDark text-[11px] font-extrabold uppercase tracking-wider">ZORUNLU GÜVENLİK ADIMI</span>
+        <h2 class="text-2xl font-black text-slate-900">Kendi Şifrenizi Oluşturun</h2>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Varsayılan kurulum bilgileriyle giriş yaptınız. Yönetim panelini kullanmaya başlamadan önce lütfen yalnızca sizin bileceğiniz yeni şifrenizi belirleyin.
+        </p>
+      </div>
+
+      <form id="forceSetupForm" class="space-y-4" autocomplete="off">
+        <div>
+          <label for="setupUsername" class="block text-xs font-extrabold text-slate-700 mb-1.5">Yönetici Kullanıcı Adı *</label>
+          <input id="setupUsername" type="text" required minlength="3" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:border-[#4945FF]" />
+        </div>
+
+        <div>
+          <label for="setupNewPass" class="block text-xs font-extrabold text-slate-700 mb-1.5">Yeni Şifreniz * (En az 6 karakter)</label>
+          <input id="setupNewPass" type="password" required minlength="6" placeholder="Yeni özel şifrenizi girin" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:border-[#4945FF]" />
+          <div class="mt-1.5 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+            <div id="setupPassStrengthBar" class="h-full w-0 bg-rose-500 transition-all"></div>
+          </div>
+          <div id="setupPassStrengthText" class="text-[11px] text-slate-400 mt-1">Varsayılan şifreden (nova2026) farklı olmalıdır.</div>
+        </div>
+
+        <div>
+          <label for="setupNewPassConfirm" class="block text-xs font-extrabold text-slate-700 mb-1.5">Yeni Şifreniz (Tekrar) *</label>
+          <input id="setupNewPassConfirm" type="password" required minlength="6" placeholder="Yeni şifrenizi tekrar yazın" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:border-[#4945FF]" />
+        </div>
+
+        <div id="setupError" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5"></div>
+
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-nova-orange hover:bg-nova-navy text-white font-extrabold text-sm transition shadow-lg">
+          Yeni Şifremi Kaydet ve Paneli Aç
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       AŞAMA 3: ANA STRAPI ADMIN WORKSPACE
+  ==================================================================== -->
+  <div id="cmsAppShell" class="hidden min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Sol Strapi Koyu Kenar Çubuğu -->
+    <aside class="w-full lg:w-64 bg-[#181826] text-white shrink-0 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-white/10">
+      <div>
+        <div class="p-5 border-b border-white/10 flex items-center justify-between lg:justify-start gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-9 rounded-xl bg-[#4945FF] p-0.5 shrink-0">
+              <img src="assets/img/nova-logo.jpg" alt="Nova" class="w-full h-full object-cover rounded-lg" />
+            </div>
+            <div>
+              <div class="font-black text-sm tracking-wide leading-tight">Nova CMS</div>
+              <div class="text-[10px] font-bold text-indigo-300 uppercase tracking-wider">Content Manager</div>
+            </div>
+          </div>
+          <a href="index.html" target="_blank" class="lg:hidden px-3 py-1.5 rounded-lg bg-white/10 text-xs font-bold">Siteyi Aç ↗</a>
+        </div>
+
+        <nav class="p-3 space-y-1">
+          <div class="px-3 pt-2 pb-1 text-[10px] font-extrabold uppercase tracking-widest text-slate-400">İçerik Yönetimi</div>
+
+          <button type="button" data-cms-nav="list" class="cms-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#4945FF] text-white text-xs sm:text-sm font-bold transition">
+            <span class="flex items-center gap-2.5"><i data-lucide="newspaper" class="w-4 h-4"></i> Haberler &amp; Duyurular</span>
+            <span id="sidebarNewsCount" class="px-2 py-0.5 rounded-full bg-white/20 text-[11px] font-extrabold">0</span>
+          </button>
+
+          <button type="button" id="sidebarCreateBtn" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-[#212134] hover:text-white text-xs sm:text-sm font-semibold transition">
+            <i data-lucide="plus-circle" class="w-4 h-4 text-nova-orange"></i>
+            <span>Yeni Haber Oluştur</span>
+          </button>
+
+          <div class="px-3 pt-4 pb-1 text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Eklentiler &amp; Sistem</div>
+
+          <button type="button" data-cms-nav="media" class="cms-nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-[#212134] hover:text-white text-xs sm:text-sm font-semibold transition">
+            <i data-lucide="images" class="w-4 h-4"></i>
+            <span>Medya Kütüphanesi</span>
+          </button>
+
+          <button type="button" data-cms-nav="settings" class="cms-nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-[#212134] hover:text-white text-xs sm:text-sm font-semibold transition">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+            <span>API &amp; Şifre Ayarları</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-white/10 space-y-2.5 text-xs">
+        <div id="serverStatusCard" class="rounded-xl bg-white/5 border border-white/10 p-3 space-y-1">
+          <div class="flex items-center gap-2 font-extrabold" id="serverStatusBadge">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span>Bağlantı Kontrol Ediliyor...</span>
+          </div>
+          <p id="serverStatusHint" class="text-[11px] text-slate-400 leading-snug"></p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <a href="index.html" target="_blank" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-nova-orange text-center font-bold transition">Ana Sayfa ↗</a>
+          <a href="haberler.html" target="_blank" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-nova-orange text-center font-bold transition">Haberler ↗</a>
+        </div>
+
+        <button type="button" id="logoutBtn" class="w-full px-3 py-2 rounded-xl text-slate-400 hover:text-rose-400 hover:bg-white/5 font-semibold text-left flex items-center gap-2 transition">
+          <i data-lucide="lock" class="w-4 h-4"></i> Paneli Kilitle / Çıkış
+        </button>
+      </div>
+    </aside>
+
+    <!-- Sağ Ana Çalışma Alanı -->
+    <main class="flex-1 min-w-0 p-4 sm:p-8 space-y-6">
+
+      <!-- GÖRÜNÜM A: HABER LİSTESİ -->
+      <section id="viewList" class="space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="text-xs font-extrabold text-[#4945FF] uppercase tracking-wider">COLLECTION TYPE • API ID: news</div>
+            <h1 class="text-2xl sm:text-3xl font-black text-slate-900 mt-0.5">Haberler &amp; Duyurular</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Eklediğiniz veya düzenlediğiniz haberler anında ana sayfa ve haberler sayfasında canlı yayına girer.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" id="btnNewEntry" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#4945FF] hover:bg-[#271FE0] text-white font-extrabold text-xs sm:text-sm shadow-md transition">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Yeni Haber Ekle</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="kpiGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+          <div class="relative flex-1">
+            <input id="cmsSearch" type="search" placeholder="Başlık, özet veya branş ara..." class="w-full rounded-xl bg-[#F6F6F9] border border-slate-200 px-4 py-2.5 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-[#4945FF]" />
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <select id="cmsFilterStatus" class="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 focus:outline-none focus:border-[#4945FF]">
+              <option value="all">Durum: Tümü</option>
+              <option value="published">🟢 Yayında (Published)</option>
+              <option value="draft">🟡 Taslak (Draft)</option>
+            </select>
+            <select id="cmsFilterCat" class="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 focus:outline-none focus:border-[#4945FF]">
+              <option value="all">Kategori: Tümü</option>
+              <option value="Turnuva Sonuçları">Turnuva Sonuçları</option>
+              <option value="Antrenman Programı">Antrenman Programı</option>
+              <option value="Kulüp Haberleri">Kulüp Haberleri</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase text-slate-500">
+                <tr>
+                  <th class="px-4 py-3.5">Görsel</th>
+                  <th class="px-4 py-3.5">Haber Başlığı &amp; Etiketler</th>
+                  <th class="px-4 py-3.5">Kategori / Branş</th>
+                  <th class="px-4 py-3.5">Tarih</th>
+                  <th class="px-4 py-3.5">Durum (Tıkla Değiştir)</th>
+                  <th class="px-4 py-3.5 text-right">İşlemler</th>
+                </tr>
+              </thead>
+              <tbody id="cmsTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- GÖRÜNÜM B: 2 SÜTUNLU STRAPI HABER EDİTÖRÜ -->
+      <section id="viewEditor" class="hidden space-y-6">
+        <div class="sticky top-2 z-30 bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 shadow-md p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <button type="button" id="btnBackToList" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold flex items-center gap-1 shrink-0 transition">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i> Geri
+            </button>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span id="editorModeBadge" class="px-2.5 py-0.5 rounded-full bg-[#F0F0FF] text-[#4945FF] text-[10px] font-extrabold uppercase">YENİ KAYIT</span>
+                <span id="editorStatusPill" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase">YAYINDA</span>
+              </div>
+              <h2 id="editorHeaderTitle" class="text-base sm:text-lg font-black text-slate-900 truncate mt-0.5">Yeni Haber Oluştur</h2>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btnPreviewEntry" class="px-4 py-2.5 rounded-xl border border-slate-300 hover:border-nova-navy text-slate-700 text-xs font-extrabold transition">
+              👁️ Önizle
+            </button>
+            <button type="button" id="btnSaveDraft" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold transition">
+              Taslak Kaydet
+            </button>
+            <button type="button" id="btnSavePublish" class="px-5 py-2.5 rounded-xl bg-[#4945FF] hover:bg-[#271FE0] text-white text-xs font-extrabold shadow-md transition">
+              ✓ Kaydet ve Yayınla
+            </button>
+          </div>
+        </div>
+
+        <form id="entryForm" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <input type="hidden" id="eId" />
+
+          <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-6 space-y-5 shadow-sm">
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="eTitle" class="text-xs font-extrabold text-slate-800">Haber Başlığı (title) *</label>
+                <span id="titleCharCount" class="text-[11px] text-slate-400">0 karakter</span>
+              </div>
+              <input id="eTitle" required type="text" placeholder="Örn: U18 Erkek Basketbol Takımımız Bölge Şampiyonu!" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm font-bold text-slate-900 focus:outline-none focus:border-[#4945FF]" />
+            </div>
+
+            <div>
+              <label for="eSummary" class="block text-xs font-extrabold text-slate-800 mb-1.5">Kısa Özet / Spot Metni (summary) *</label>
+              <textarea id="eSummary" required rows="2" placeholder="Haber kartlarında turuncu vurgu rengiyle gösterilen 1-2 cümlelik özet..." class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:border-[#4945FF]"></textarea>
+            </div>
+
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <label for="eContent" class="text-xs font-extrabold text-slate-800">Haber Metni (content) *</label>
+                <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg text-xs">
+                  <button type="button" data-fmt="bold" class="px-2 py-1 rounded hover:bg-white font-black" title="Kalın">B</button>
+                  <button type="button" data-fmt="italic" class="px-2 py-1 rounded hover:bg-white italic font-serif" title="İtalik">I</button>
+                  <button type="button" data-fmt="h3" class="px-2 py-1 rounded hover:bg-white font-bold" title="Alt Başlık">H3</button>
+                  <button type="button" data-fmt="list" class="px-2 py-1 rounded hover:bg-white font-bold" title="Madde Listesi">• Liste</button>
+                  <button type="button" data-fmt="quote" class="px-2 py-1 rounded hover:bg-white font-bold" title="Alıntı">❝ Alıntı</button>
+                </div>
+              </div>
+              <textarea id="eContent" required rows="8" placeholder="Haberin tüm detaylarını buraya yazın. Paragraflar arasında boş satır bırakabilirsiniz..." class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm leading-relaxed focus:outline-none focus:border-[#4945FF]"></textarea>
+            </div>
+
+            <div class="space-y-3 pt-2 border-t border-slate-100">
+              <label class="block text-xs font-extrabold text-slate-800">Kapak Görseli (img)</label>
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+                <div class="sm:col-span-5 h-40 rounded-2xl overflow-hidden bg-slate-900 border border-slate-200 relative">
+                  <img id="eImgPreview" src="assets/img/nova-logo.jpg" alt="Önizleme" class="w-full h-full object-cover" />
+                </div>
+                <div class="sm:col-span-7 space-y-2.5">
+                  <div class="flex flex-wrap gap-2">
+                    <label for="eImgUpload" class="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#4945FF] hover:bg-[#271FE0] text-white text-xs font-extrabold transition">
+                      <i data-lucide="upload" class="w-3.5 h-3.5"></i> Bilgisayardan Yükle
+                    </label>
+                    <input id="eImgUpload" type="file" accept="image/*" class="hidden" />
+
+                    <button type="button" id="btnPickFromLibrary" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition">
+                      <i data-lucide="folder-open" class="w-3.5 h-3.5"></i> Medya Kütüphanesinden Seç
+                    </button>
+                  </div>
+                  <input id="eImgUrl" type="text" placeholder="galeri/... veya https://..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs text-slate-700 focus:outline-none focus:border-[#4945FF]" />
+                  <p class="text-[11px] text-slate-400">Canlı sunucu açıkken yüklediğiniz görseller otomatik olarak <code>galeri/</code> klasörüne kaydedilir.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Strapi i18n: Otomatik İngilizce Çeviri Paneli -->
+            <div class="pt-4 border-t border-slate-100 space-y-3">
+              <div class="rounded-2xl bg-[#F0F0FF] border border-indigo-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="space-y-0.5">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-full bg-[#4945FF] text-white text-[10px] font-extrabold uppercase">STRAPI i18n • OTOMATİK ÇEVİRİ</span>
+                    <span class="text-xs font-extrabold text-slate-900">🇹🇷 Türkçe → 🇬🇧 İngilizce Otomatik Yayın</span>
+                  </div>
+                  <p class="text-[11px] text-slate-600 leading-relaxed">
+                    Haberi Türkçe yazıp <strong>Kaydet ve Yayınla</strong> dediğinizde İngilizce çevirisi otomatik oluşturulur. Dilerseniz aşağıdan önizleyebilir veya elle düzenleyebilirsiniz.
+                  </p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button type="button" id="btnTranslateNow" class="px-3.5 py-2 rounded-xl bg-[#4945FF] hover:bg-[#271FE0] text-white text-xs font-extrabold transition shadow-sm">
+                    ⚡ Şimdi Çevir
+                  </button>
+                  <button type="button" id="btnToggleEnFields" class="px-3 py-2 rounded-xl bg-white border border-indigo-200 hover:border-[#4945FF] text-[#4945FF] text-xs font-bold transition">
+                    EN Alanları Aç
+                  </button>
+                </div>
+              </div>
+
+              <div id="enFieldsDrawer" class="hidden rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-extrabold text-[#4945FF] uppercase">🇬🇧 English Localization (Boş bırakırsanız kayıt anında otomatik çevrilir)</span>
+                </div>
+                <div>
+                  <label for="eTitleEn" class="block text-xs font-bold text-slate-700 mb-1">English Title (titleEn)</label>
+                  <input id="eTitleEn" type="text" placeholder="Otomatik çevrilecek..." class="w-full rounded-xl bg-white border border-slate-300 px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#4945FF]" />
+                </div>
+                <div>
+                  <label for="eSummaryEn" class="block text-xs font-bold text-slate-700 mb-1">English Summary (summaryEn)</label>
+                  <textarea id="eSummaryEn" rows="2" placeholder="Otomatik çevrilecek..." class="w-full rounded-xl bg-white border border-slate-300 px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#4945FF]"></textarea>
+                </div>
+                <div>
+                  <label for="eContentEn" class="block text-xs font-bold text-slate-700 mb-1">English Content (contentEn)</label>
+                  <textarea id="eContentEn" rows="5" placeholder="Otomatik çevrilecek..." class="w-full rounded-xl bg-white border border-slate-300 px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#4945FF]"></textarea>
+                </div>
+                <div>
+                  <label for="eAuthorEn" class="block text-xs font-bold text-slate-700 mb-1">English Author / Dept (authorEn)</label>
+                  <input id="eAuthorEn" type="text" placeholder="Prime Nova Press Office" class="w-full rounded-xl bg-white border border-slate-300 px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#4945FF]" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 space-y-5">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4 shadow-sm">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400 border-b border-slate-100 pb-2">Kayıt Bilgileri &amp; İlişkiler</div>
+
+              <div>
+                <label for="eCategory" class="block text-xs font-extrabold text-slate-700 mb-1.5">Kategori *</label>
+                <select id="eCategory" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs sm:text-sm font-bold text-nova-navy focus:outline-none focus:border-[#4945FF]">
+                  <option value="Turnuva Sonuçları">Turnuva Sonuçları</option>
+                  <option value="Antrenman Programı">Antrenman Programı</option>
+                  <option value="Kulüp Haberleri">Kulüp Haberleri</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="eBranch" class="block text-xs font-extrabold text-slate-700 mb-1.5">İlgili Branş</label>
+                <select id="eBranch" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs sm:text-sm font-bold text-nova-navy focus:outline-none focus:border-[#4945FF]">
+                  <option value="Kulüp">Kulüp / Genel</option>
+                  <option value="Basketbol">🏀 Basketbol</option>
+                  <option value="Voleybol">🏐 Voleybol</option>
+                  <option value="GYMball">⚡ GYMball</option>
+                  <option value="Tenis">🎾 Tenis</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="eIsoDate" class="block text-xs font-extrabold text-slate-700 mb-1.5">Haber Tarihi</label>
+                <input id="eIsoDate" type="date" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#4945FF]" />
+              </div>
+
+              <div>
+                <label for="eAuthor" class="block text-xs font-extrabold text-slate-700 mb-1.5">Yazar / Birim</label>
+                <input id="eAuthor" type="text" value="Prime Nova Basın Ofisi" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#4945FF]" />
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4 shadow-sm">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400 border-b border-slate-100 pb-2">Öne Çıkarma Ayarları</div>
+
+              <label class="flex items-start gap-3 cursor-pointer">
+                <input id="eFeaturedHero" type="checkbox" class="mt-1 w-4 h-4 accent-[#4945FF]" />
+                <div>
+                  <div class="text-xs font-extrabold text-slate-800">⭐ Ana Sayfa Manşet Slider’da Göster</div>
+                  <div class="text-[11px] text-slate-500">İşaretlenirse bu haber ana sayfanın en üstündeki tam ekran manşet alanında da yer alır.</div>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-3 cursor-pointer">
+                <input id="ePinnedAlert" type="checkbox" class="mt-1 w-4 h-4 accent-orange-600" />
+                <div>
+                  <div class="text-xs font-extrabold text-slate-800">📌 Üst Salon Duyuru Bandında Sabitle</div>
+                  <div class="text-[11px] text-slate-500">Antrenman saati değişikliği gibi acil duyuruları turuncu uyarı kutusunda öne çıkarır.</div>
+                </div>
+              </label>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- GÖRÜNÜM C: MEDYA KÜTÜPHANESİ -->
+      <section id="viewMedia" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="text-xs font-extrabold text-[#4945FF] uppercase tracking-wider">MEDIA LIBRARY</div>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-0.5">Medya Kütüphanesi</h2>
+            <p class="text-xs sm:text-sm text-slate-500"><code>galeri/</code> klasöründeki görseller ve yeni yüklemeleriniz</p>
+          </div>
+          <label for="mediaLibUploadInput" class="cursor-pointer inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#4945FF] hover:bg-[#271FE0] text-white font-extrabold text-xs sm:text-sm shadow">
+            <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+            <span>Yeni Görsel Yükle</span>
+          </label>
+          <input id="mediaLibUploadInput" type="file" accept="image/*" multiple class="hidden" />
+        </div>
+
+        <div id="mediaLibGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5"></div>
+      </section>
+
+      <!-- GÖRÜNÜM D: API & YÖNETİCİ ŞİFRE AYARLARI -->
+      <section id="viewSettings" class="hidden space-y-6">
+        <div>
+          <div class="text-xs font-extrabold text-[#4945FF] uppercase tracking-wider">SETTINGS &amp; SECURITY</div>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-0.5">API, Kalıcı Dosya Kaydı &amp; Şifre Değiştirme</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-sm">
+            <h3 class="text-base font-black text-slate-900">Canlı Sunucu &amp; Kalıcı Dosya Kaydı</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              <code>admin-panel-baslat.bat</code> çalıştığında <code>http://localhost:8090/api/news</code> ve <code>/api/auth</code> uç noktaları aktif olur; haberleriniz ve SHA-256 ile şifrelenmiş yönetici bilgileriniz doğrudan diske kaydedilir.
+            </p>
+            <div class="flex flex-wrap gap-2.5 pt-1">
+              <button type="button" id="btnExportStoreJs" class="px-4 py-2.5 rounded-xl bg-[#4945FF] hover:bg-[#271FE0] text-white text-xs font-extrabold transition">
+                💾 haberler-store.js Dosyasına Yaz
+              </button>
+              <button type="button" id="btnExportJson" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition">
+                ⬇️ JSON Yedek İndir
+              </button>
+              <label for="importJsonInput" class="cursor-pointer px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition">
+                ⬆️ JSON Yedek Yükle
+              </label>
+              <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+            </div>
+          </div>
+
+          <!-- Mevcut Şifre Doğrulamalı Şifre Değiştirme -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-sm">
+            <h3 class="text-base font-black text-slate-900">Yönetici Şifresini Değiştir</h3>
+            <form id="changePassForm" class="space-y-3" autocomplete="off">
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">Mevcut Şifreniz *</label>
+                <input id="curAdminPass" required type="password" placeholder="Mevcut şifrenizi girin" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">Kullanıcı Adı *</label>
+                <input id="newAdminUser" required type="text" minlength="3" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-extrabold text-slate-700 mb-1">Yeni Şifre *</label>
+                  <input id="newAdminPass" required type="password" placeholder="En az 6 karakter" minlength="6" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-extrabold text-slate-700 mb-1">Yeni Şifre (Tekrar) *</label>
+                  <input id="newAdminPassConfirm" required type="password" placeholder="Tekrar yazın" minlength="6" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+                </div>
+              </div>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-nova-navy hover:bg-nova-orange text-white text-xs font-extrabold transition">
+                Şifreyi Güncelle
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL -->
+  <div id="cmsModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-3xl w-full max-h-[88vh] overflow-y-auto border border-slate-200">
+      <div class="sticky top-0 bg-[#181826] text-white px-6 py-4 flex items-center justify-between rounded-t-3xl z-10">
+        <h3 id="cmsModalTitle" class="font-extrabold text-sm sm:text-base">Önizleme</h3>
+        <button type="button" id="cmsModalClose" class="w-8 h-8 rounded-full bg-white/15 hover:bg-nova-orange flex items-center justify-center">✕</button>
+      </div>
+      <div id="cmsModalBody" class="p-6"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="cmsToast" class="hidden fixed bottom-5 right-5 z-50 bg-[#181826] text-white border-l-4 border-[#4945FF] px-5 py-3.5 rounded-xl shadow-2xl text-xs sm:text-sm font-bold max-w-sm"></div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const CMS = window.NOVA_CMS;
+      let newsItems = [];
+      let editingStatus = "published";
+      let pendingDefaultPass = null; // Yalnızca ilk kurulum ekranına geçişte geçici kullanılır
+
+      const loginScreen = document.getElementById("cmsLoginScreen");
+      const forceSetupScreen = document.getElementById("cmsForceSetupScreen");
+      const appShell = document.getElementById("cmsAppShell");
+
+      function toast(msg) {
+        const el = document.getElementById("cmsToast");
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(window._cmsToastT);
+        window._cmsToastT = setTimeout(() => el.classList.add("hidden"), 4000);
+      }
+
+      function openCmsModal(title, html) {
+        document.getElementById("cmsModalTitle").textContent = title;
+        document.getElementById("cmsModalBody").innerHTML = html;
+        document.getElementById("cmsModal").classList.remove("hidden");
+      }
+
+      function closeCmsModal() {
+        document.getElementById("cmsModal").classList.add("hidden");
+      }
+      document.getElementById("cmsModalClose").addEventListener("click", closeCmsModal);
+      document.getElementById("cmsModal").addEventListener("click", (e) => {
+        if (e.target.id === "cmsModal") closeCmsModal();
+      });
+
+      // Sayfa açılışında her zaman şifre ekranını hazırla
+      async function prepareLoginScreen() {
+        CMS.logoutAdmin();
+        pendingDefaultPass = null;
+        appShell.classList.add("hidden");
+        forceSetupScreen.classList.add("hidden");
+        loginScreen.classList.remove("hidden");
+
+        document.getElementById("loginPass").value = "";
+        document.getElementById("loginError").classList.add("hidden");
+
+        const authState = await CMS.getAuthState();
+        const firstBox = document.getElementById("firstTimeDefaultBox");
+        if (authState.mustChangePassword) {
+          firstBox.classList.remove("hidden");
+          document.getElementById("loginUser").value = authState.username || "admin";
+        } else {
+          firstBox.classList.add("hidden");
+          document.getElementById("loginUser").value = "";
+        }
+        document.getElementById(authState.mustChangePassword ? "loginPass" : "loginUser").focus();
+      }
+
+      // Şifre Göster / Gizle
+      document.getElementById("toggleLoginPassBtn").addEventListener("click", (e) => {
+        const inp = document.getElementById("loginPass");
+        const showing = inp.type === "text";
+        inp.type = showing ? "password" : "text";
+        e.target.textContent = showing ? "Göster" : "Gizle";
+      });
+
+      // AŞAMA 1: Giriş Formu Doğrulaması
+      document.getElementById("cmsLoginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const u = document.getElementById("loginUser").value.trim();
+        const p = document.getElementById("loginPass").value;
+        const errEl = document.getElementById("loginError");
+
+        const res = await CMS.authenticate(u, p);
+        if (!res.ok) {
+          errEl.textContent = res.error || "Kullanıcı adı veya şifre hatalı.";
+          errEl.classList.remove("hidden");
+          document.getElementById("loginPass").value = "";
+          return;
+        }
+
+        errEl.classList.add("hidden");
+        document.getElementById("loginPass").value = "";
+
+        if (res.requiresPasswordSetup) {
+          // Varsayılan giriş yapıldı -> Zorunlu Şifre Oluşturma Ekranına Geç!
+          pendingDefaultPass = p;
+          document.getElementById("setupUsername").value = res.username || "admin";
+          document.getElementById("setupNewPass").value = "";
+          document.getElementById("setupNewPassConfirm").value = "";
+          document.getElementById("setupError").classList.add("hidden");
+          loginScreen.classList.add("hidden");
+          forceSetupScreen.classList.remove("hidden");
+          document.getElementById("setupNewPass").focus();
+        } else {
+          // Kendi şifresiyle giriş yaptı -> Paneli aç
+          loginScreen.classList.add("hidden");
+          appShell.classList.remove("hidden");
+          await initWorkspace(res.username);
+        }
+      });
+
+      // Şifre Güç Göstergesi (Zorunlu Kurulum Ekranı)
+      document.getElementById("setupNewPass").addEventListener("input", (e) => {
+        const val = e.target.value;
+        const bar = document.getElementById("setupPassStrengthBar");
+        const txt = document.getElementById("setupPassStrengthText");
+        if (!val) {
+          bar.style.width = "0%";
+          txt.textContent = "Varsayılan şifreden (nova2026) farklı olmalıdır.";
+          return;
+        }
+        if (val === "nova2026" || val.length < 6) {
+          bar.style.width = "30%";
+          bar.className = "h-full bg-rose-500 transition-all";
+          txt.textContent = val === "nova2026" ? "Varsayılan şifreyi tekrar kullanamazsınız!" : "En az 6 karakter girin.";
+        } else if (val.length < 9) {
+          bar.style.width = "68%";
+          bar.className = "h-full bg-amber-500 transition-all";
+          txt.textContent = "Orta seviye şifre (rakam ve büyük harf ekleyebilirsiniz).";
+        } else {
+          bar.style.width = "100%";
+          bar.className = "h-full bg-emerald-500 transition-all";
+          txt.textContent = "Güçlü şifre!";
+        }
+      });
+
+      // AŞAMA 2: Zorunlu Yeni Şifre Oluşturma Kaydı
+      document.getElementById("forceSetupForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const newU = document.getElementById("setupUsername").value.trim();
+        const p1 = document.getElementById("setupNewPass").value;
+        const p2 = document.getElementById("setupNewPassConfirm").value;
+        const errEl = document.getElementById("setupError");
+
+        if (p1 !== p2) {
+          errEl.textContent = "Girdiğiniz yeni şifreler birbiriyle eşleşmiyor.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+
+        const upd = await CMS.updateAdminCredentials(pendingDefaultPass, newU, p1);
+        if (!upd.ok) {
+          errEl.textContent = upd.error || "Şifre güncellenemedi.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+
+        pendingDefaultPass = null;
+        errEl.classList.add("hidden");
+        forceSetupScreen.classList.add("hidden");
+        appShell.classList.remove("hidden");
+        await initWorkspace(upd.username);
+        toast(`Özel şifreniz oluşturuldu${upd.savedToServer ? ' ve diske şifreli kaydedildi' : ''}! Sonraki her girişte bu şifre istenecektir.`);
+      });
+
+      // Paneli Kilitle / Çıkış Butonu
+      document.getElementById("logoutBtn").addEventListener("click", () => {
+        prepareLoginScreen();
+      });
+
+      // Görünüm Geçişleri
+      const views = {
+        list: document.getElementById("viewList"),
+        editor: document.getElementById("viewEditor"),
+        media: document.getElementById("viewMedia"),
+        settings: document.getElementById("viewSettings")
+      };
+
+      function switchView(name) {
+        Object.entries(views).forEach(([k, el]) => el.classList.toggle("hidden", k !== name));
+        document.querySelectorAll(".cms-nav-btn").forEach((btn) => {
+          const active = btn.dataset.cmsNav === name || (name === "editor" && btn.dataset.cmsNav === "list");
+          btn.className = active
+            ? "cms-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#4945FF] text-white text-xs sm:text-sm font-bold transition"
+            : "cms-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-[#212134] hover:text-white text-xs sm:text-sm font-semibold transition";
+        });
+        if (name === "media") renderMediaLibrary();
+        if (window.lucide) lucide.createIcons();
+      }
+
+      document.querySelectorAll("[data-cms-nav]").forEach((btn) => {
+        btn.addEventListener("click", () => switchView(btn.dataset.cmsNav));
+      });
+
+      async function refreshServerStatus() {
+        const apiBase = await CMS.detectApiBase();
+        const badge = document.getElementById("serverStatusBadge");
+        const hint = document.getElementById("serverStatusHint");
+        if (apiBase !== null) {
+          badge.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span><span class="text-emerald-300">Canlı Disk API Aktif</span>`;
+          hint.textContent = "Haberler ve SHA-256 şifreniz doğrudan diske kaydedilir.";
+        } else {
+          badge.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span><span class="text-amber-200">Tarayıcı Canlı Modu</span>`;
+          hint.textContent = "Açık sekmelere anında yansır. Diske otomatik kayıt için admin-panel-baslat.bat kullanabilirsiniz.";
+        }
+      }
+
+      function renderList() {
+        document.getElementById("sidebarNewsCount").textContent = String(newsItems.length);
+        const pubCount = newsItems.filter((x) => x.status === "published").length;
+        const draftCount = newsItems.filter((x) => x.status === "draft").length;
+        const heroCount = newsItems.filter((x) => x.featuredInHero && x.status === "published").length;
+
+        document.getElementById("kpiGrid").innerHTML = `
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <div class="text-[11px] font-extrabold text-slate-400 uppercase">Toplam İçerik</div>
+            <div class="text-2xl font-black text-slate-900 mt-1">${newsItems.length}</div>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <div class="text-[11px] font-extrabold text-emerald-600 uppercase">Yayında (Published)</div>
+            <div class="text-2xl font-black text-emerald-700 mt-1">${pubCount}</div>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <div class="text-[11px] font-extrabold text-amber-600 uppercase">Taslak (Draft)</div>
+            <div class="text-2xl font-black text-amber-600 mt-1">${draftCount}</div>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <div class="text-[11px] font-extrabold text-[#4945FF] uppercase">Manşet Slider’da</div>
+            <div class="text-2xl font-black text-[#4945FF] mt-1">${heroCount}</div>
+          </div>
+        `;
+
+        const q = document.getElementById("cmsSearch").value.trim().toLowerCase();
+        const fStatus = document.getElementById("cmsFilterStatus").value;
+        const fCat = document.getElementById("cmsFilterCat").value;
+
+        const filtered = newsItems.filter((n) => {
+          const okS = fStatus === "all" || n.status === fStatus;
+          const okC = fCat === "all" || n.category === fCat;
+          const okQ = !q || (n.title + " " + n.summary + " " + n.branch).toLowerCase().includes(q);
+          return okS && okC && okQ;
+        });
+
+        const tbody = document.getElementById("cmsTableBody");
+        if (!filtered.length) {
+          tbody.innerHTML = `<tr><td colspan="6" class="px-6 py-12 text-center text-slate-400 font-semibold">Kriterlere uygun haber kaydı bulunamadı.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = filtered.map((n) => `
+          <tr class="hover:bg-slate-50/90 transition">
+            <td class="px-4 py-3">
+              <img src="${n.img}" onerror="this.onerror=null;this.src='assets/img/nova-logo.jpg'" alt="" class="w-16 h-12 rounded-xl object-cover border border-slate-200 bg-slate-900" />
+            </td>
+            <td class="px-4 py-3 max-w-md">
+              <div class="font-extrabold text-slate-900 leading-snug">${n.title}</div>
+              <div class="text-xs text-slate-500 line-clamp-1 mt-0.5">${n.summary}</div>
+              <div class="flex flex-wrap gap-1.5 mt-1">
+                <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-extrabold">${n.titleEn ? '🇹🇷 TR + 🇬🇧 EN Hazır' : '🇹🇷 TR (Kayıtta Çevrilir)'}</span>
+                ${n.featuredInHero ? '<span class="px-2 py-0.5 rounded bg-indigo-50 text-[#4945FF] text-[10px] font-extrabold">⭐ Manşet Slider</span>' : ''}
+                ${n.pinnedAlert ? '<span class="px-2 py-0.5 rounded bg-orange-50 text-nova-orange text-[10px] font-extrabold">📌 Sabit Duyuru</span>' : ''}
+              </div>
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-nova-navy text-xs font-extrabold">${n.category}</span>
+              <div class="text-[11px] text-slate-500 mt-1 font-semibold">${n.branch || 'Kulüp'}</div>
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap text-xs font-semibold text-slate-600">${n.date}</td>
+            <td class="px-4 py-3 whitespace-nowrap">
+              <button type="button" data-toggle-pub="${n.id}" class="px-3 py-1 rounded-full text-xs font-extrabold transition ${n.status === 'published' ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-amber-100 text-amber-800 hover:bg-amber-200'}">
+                ${n.status === 'published' ? '🟢 Yayında' : '🟡 Taslak'}
+              </button>
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap text-right space-x-1">
+              <button type="button" data-edit="${n.id}" class="px-3 py-1.5 rounded-lg bg-[#F0F0FF] hover:bg-[#4945FF] text-[#4945FF] hover:text-white text-xs font-extrabold transition">Düzenle</button>
+              <button type="button" data-dup="${n.id}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Kopyala</button>
+              <button type="button" data-del="${n.id}" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white text-xs font-bold transition">Sil</button>
+            </td>
+          </tr>
+        `).join("");
+
+        tbody.querySelectorAll("[data-edit]").forEach((b) => b.addEventListener("click", () => openEditor(b.dataset.edit)));
+        tbody.querySelectorAll("[data-toggle-pub]").forEach((b) => b.addEventListener("click", async () => {
+          const item = newsItems.find((x) => x.id === b.dataset.togglePub);
+          if (!item) return;
+          item.status = item.status === "published" ? "draft" : "published";
+          item.updatedAt = new Date().toISOString();
+          const res = await CMS.saveAllNews(newsItems);
+          renderList();
+          toast(`"${item.title}" ${item.status === 'published' ? 'yayına alındı' : 'taslağa çekildi'}${res.diskSaved ? ' (Diske kaydedildi)' : ''}.`);
+        }));
+        tbody.querySelectorAll("[data-dup]").forEach((b) => b.addEventListener("click", async () => {
+          const orig = newsItems.find((x) => x.id === b.dataset.dup);
+          if (!orig) return;
+          newsItems.unshift({
+            ...orig,
+            id: "n_" + Date.now(),
+            title: orig.title + " (Kopya)",
+            status: "draft",
+            updatedAt: new Date().toISOString()
+          });
+          await CMS.saveAllNews(newsItems);
+          renderList();
+          toast("Haber taslak olarak kopyalandı.");
+        }));
+        tbody.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", async () => {
+          const item = newsItems.find((x) => x.id === b.dataset.del);
+          if (!item) return;
+          if (!confirm(`"${item.title}" başlıklı haberi silmek istediğinize emin misiniz?`)) return;
+          newsItems = newsItems.filter((x) => x.id !== item.id);
+          const res = await CMS.saveAllNews(newsItems);
+          renderList();
+          toast(`Haber silindi${res.diskSaved ? ' ve disk güncellendi' : ''}.`);
+        }));
+      }
+
+      document.getElementById("cmsSearch").addEventListener("input", renderList);
+      document.getElementById("cmsFilterStatus").addEventListener("change", renderList);
+      document.getElementById("cmsFilterCat").addEventListener("change", renderList);
+
+      let enManuallyEdited = false;
+
+      function openEditor(id) {
+        const existing = id ? newsItems.find((x) => x.id === id) : null;
+        const todayIso = new Date().toISOString().slice(0, 10);
+        enManuallyEdited = false;
+
+        document.getElementById("eId").value = existing ? existing.id : "";
+        document.getElementById("eTitle").value = existing ? existing.title : "";
+        document.getElementById("eSummary").value = existing ? existing.summary : "";
+        document.getElementById("eContent").value = existing ? existing.content : "";
+        document.getElementById("eTitleEn").value = existing ? (existing.titleEn || "") : "";
+        document.getElementById("eSummaryEn").value = existing ? (existing.summaryEn || "") : "";
+        document.getElementById("eContentEn").value = existing ? (existing.contentEn || "") : "";
+        document.getElementById("eAuthorEn").value = existing ? (existing.authorEn || "") : "";
+        document.getElementById("eImgUrl").value = existing ? existing.img : "galeri/musabaka-u18-erkek-basketbol.jpg";
+        document.getElementById("eImgPreview").src = existing ? existing.img : "galeri/musabaka-u18-erkek-basketbol.jpg";
+        document.getElementById("eCategory").value = existing ? existing.category : "Turnuva Sonuçları";
+        document.getElementById("eBranch").value = existing ? (existing.branch || "Kulüp") : "Basketbol";
+        document.getElementById("eIsoDate").value = existing ? (existing.isoDate || todayIso) : todayIso;
+        document.getElementById("eAuthor").value = existing ? (existing.author || "Prime Nova Basın Ofisi") : "Prime Nova Basın Ofisi";
+        document.getElementById("eFeaturedHero").checked = existing ? Boolean(existing.featuredInHero) : false;
+        document.getElementById("ePinnedAlert").checked = existing ? Boolean(existing.pinnedAlert) : false;
+
+        editingStatus = existing ? existing.status : "published";
+        document.getElementById("editorModeBadge").textContent = existing ? `ID: ${existing.id}` : "YENİ KAYIT";
+        document.getElementById("editorHeaderTitle").textContent = existing ? existing.title : "Yeni Haber Oluştur";
+        const pill = document.getElementById("editorStatusPill");
+        pill.textContent = editingStatus === "published" ? "🟢 YAYINDA" : "🟡 TASLAK";
+        pill.className = editingStatus === "published"
+          ? "px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase"
+          : "px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase";
+
+        document.getElementById("titleCharCount").textContent = `${document.getElementById("eTitle").value.length} karakter`;
+        switchView("editor");
+      }
+
+      ["eTitleEn", "eSummaryEn", "eContentEn", "eAuthorEn"].forEach((fid) => {
+        document.getElementById(fid).addEventListener("input", () => { enManuallyEdited = true; });
+      });
+
+      document.getElementById("btnToggleEnFields").addEventListener("click", (e) => {
+        const drawer = document.getElementById("enFieldsDrawer");
+        const hidden = drawer.classList.toggle("hidden");
+        e.target.textContent = hidden ? "EN Alanları Aç" : "EN Alanları Gizle";
+      });
+
+      document.getElementById("btnTranslateNow").addEventListener("click", async (e) => {
+        const title = document.getElementById("eTitle").value.trim();
+        const summary = document.getElementById("eSummary").value.trim();
+        const content = document.getElementById("eContent").value.trim();
+        const author = document.getElementById("eAuthor").value.trim() || "Prime Nova Basın Ofisi";
+        if (!title && !summary && !content) {
+          toast("Önce Türkçe başlık veya içerik yazın.");
+          return;
+        }
+        const btn = e.currentTarget;
+        const origLabel = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = "⏳ Çevriliyor...";
+        document.getElementById("enFieldsDrawer").classList.remove("hidden");
+        document.getElementById("btnToggleEnFields").textContent = "EN Alanları Gizle";
+
+        const trRes = await CMS.translateArticleFields({ title, summary, content, author });
+        document.getElementById("eTitleEn").value = trRes.titleEn || "";
+        document.getElementById("eSummaryEn").value = trRes.summaryEn || "";
+        document.getElementById("eContentEn").value = trRes.contentEn || "";
+        document.getElementById("eAuthorEn").value = trRes.authorEn || "Prime Nova Press Office";
+        enManuallyEdited = false;
+
+        btn.disabled = false;
+        btn.textContent = origLabel;
+        toast("✓ Türkçe metin otomatik olarak İngilizceye çevrildi!");
+      });
+
+      document.getElementById("eTitle").addEventListener("input", (e) => {
+        document.getElementById("titleCharCount").textContent = `${e.target.value.length} karakter`;
+        document.getElementById("editorHeaderTitle").textContent = e.target.value.trim() || "Yeni Haber Oluştur";
+      });
+
+      document.getElementById("eImgUrl").addEventListener("input", (e) => {
+        document.getElementById("eImgPreview").src = e.target.value.trim() || "assets/img/nova-logo.jpg";
+      });
+
+      document.getElementById("eImgUpload").addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        toast("Görsel işleniyor...");
+        const up = await CMS.uploadMediaFile(file);
+        if (up.ok) {
+          document.getElementById("eImgUrl").value = up.url;
+          document.getElementById("eImgPreview").src = up.url;
+          toast(up.savedToDisk ? `Görsel galeri/ klasörüne kaydedildi: ${up.url}` : "Görsel habere eklendi.");
+        }
+        e.target.value = "";
+      });
+
+      document.querySelectorAll("[data-fmt]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const ta = document.getElementById("eContent");
+          const start = ta.selectionStart;
+          const end = ta.selectionEnd;
+          const sel = ta.value.slice(start, end) || "Metin";
+          const kind = btn.dataset.fmt;
+          let rep = sel;
+          if (kind === "bold") rep = `**${sel}**`;
+          else if (kind === "italic") rep = `*${sel}*`;
+          else if (kind === "h3") rep = `\n### ${sel}\n`;
+          else if (kind === "list") rep = `\n- ${sel}\n`;
+          else if (kind === "quote") rep = `\n> ${sel}\n`;
+          ta.setRangeText(rep, start, end, "end");
+          ta.focus();
+        });
+      });
+
+      async function saveCurrentEntry(targetStatus) {
+        const form = document.getElementById("entryForm");
+        if (!form.reportValidity()) return;
+
+        const pubBtn = document.getElementById("btnSavePublish");
+        const draftBtn = document.getElementById("btnSaveDraft");
+        const origPubTxt = pubBtn.textContent;
+        pubBtn.disabled = true;
+        draftBtn.disabled = true;
+
+        const id = document.getElementById("eId").value || "n_" + Date.now();
+        const existing = newsItems.find((x) => x.id === id);
+        const isoDate = document.getElementById("eIsoDate").value || new Date().toISOString().slice(0, 10);
+        const pinned = document.getElementById("ePinnedAlert").checked;
+
+        const title = document.getElementById("eTitle").value.trim();
+        const summary = document.getElementById("eSummary").value.trim();
+        const content = document.getElementById("eContent").value.trim();
+        const author = document.getElementById("eAuthor").value.trim() || "Prime Nova Basın Ofisi";
+
+        let titleEn = document.getElementById("eTitleEn").value.trim();
+        let summaryEn = document.getElementById("eSummaryEn").value.trim();
+        let contentEn = document.getElementById("eContentEn").value.trim();
+        let authorEn = document.getElementById("eAuthorEn").value.trim();
+
+        const newTrHash = CMS.computeTrFingerprint({ title, summary, content, author });
+        const trChangedSinceLastSave = !existing || (existing.trHash && existing.trHash !== newTrHash) ||
+          (existing.title !== title || existing.summary !== summary || existing.content !== content);
+
+        // İngilizce alanlar boşsa veya Türkçe metin değiştiyse otomatik İngilizceye çevir!
+        if (!titleEn || !summaryEn || !contentEn || (trChangedSinceLastSave && !enManuallyEdited)) {
+          pubBtn.textContent = "🌐 İngilizceye Çevriliyor...";
+          const trRes = await CMS.translateArticleFields({ title, summary, content, author });
+          if (trRes.ok) {
+            titleEn = trRes.titleEn || titleEn;
+            summaryEn = trRes.summaryEn || summaryEn;
+            contentEn = trRes.contentEn || contentEn;
+            authorEn = trRes.authorEn || authorEn || "Prime Nova Press Office";
+          }
+        }
+
+        if (pinned) {
+          newsItems.forEach((x) => { if (x.id !== id) x.pinnedAlert = false; });
+        }
+
+        const entry = {
+          id,
+          title,
+          titleEn,
+          summary,
+          summaryEn,
+          content,
+          contentEn,
+          img: document.getElementById("eImgUrl").value.trim() || "assets/img/nova-logo.jpg",
+          fallbackImg: "assets/img/nova-logo.jpg",
+          category: document.getElementById("eCategory").value,
+          branch: document.getElementById("eBranch").value,
+          isoDate,
+          date: CMS.formatTurkishDate(isoDate),
+          author,
+          authorEn: authorEn || "Prime Nova Press Office",
+          status: targetStatus,
+          featuredInHero: document.getElementById("eFeaturedHero").checked,
+          pinnedAlert: pinned,
+          trHash: newTrHash,
+          updatedAt: new Date().toISOString()
+        };
+
+        const idx = newsItems.findIndex((x) => x.id === id);
+        if (idx >= 0) newsItems[idx] = entry;
+        else newsItems.unshift(entry);
+
+        const res = await CMS.saveAllNews(newsItems);
+        pubBtn.disabled = false;
+        draftBtn.disabled = false;
+        pubBtn.textContent = origPubTxt;
+
+        renderList();
+        switchView("list");
+        toast(
+          targetStatus === "published"
+            ? `✓ Haber hem Türkçe hem İngilizce olarak canlı yayına alındı${res.diskSaved ? ' ve diske kaydedildi' : ''}!`
+            : `Taslak (TR + EN çevirisiyle) kaydedildi${res.diskSaved ? ' (Diske yazıldı)' : ''}.`
+        );
+      }
+
+      document.getElementById("btnNewEntry").addEventListener("click", () => openEditor(null));
+      document.getElementById("sidebarCreateBtn").addEventListener("click", () => openEditor(null));
+      document.getElementById("btnBackToList").addEventListener("click", () => switchView("list"));
+      document.getElementById("btnSaveDraft").addEventListener("click", () => saveCurrentEntry("draft"));
+      document.getElementById("btnSavePublish").addEventListener("click", () => saveCurrentEntry("published"));
+
+      document.getElementById("btnPreviewEntry").addEventListener("click", async () => {
+        const title = document.getElementById("eTitle").value.trim() || "Önizleme Başlığı";
+        const summary = document.getElementById("eSummary").value.trim();
+        const content = document.getElementById("eContent").value.trim();
+        let titleEn = document.getElementById("eTitleEn").value.trim();
+        let summaryEn = document.getElementById("eSummaryEn").value.trim();
+        let contentEn = document.getElementById("eContentEn").value.trim();
+
+        if (!titleEn && (title || summary || content)) {
+          toast("Önizleme için İngilizce çeviri hazırlanıyor...");
+          const trRes = await CMS.translateArticleFields({ title, summary, content, author: document.getElementById("eAuthor").value });
+          titleEn = trRes.titleEn || title;
+          summaryEn = trRes.summaryEn || summary;
+          contentEn = trRes.contentEn || content;
+          document.getElementById("eTitleEn").value = titleEn;
+          document.getElementById("eSummaryEn").value = summaryEn;
+          document.getElementById("eContentEn").value = contentEn;
+        }
+
+        const img = document.getElementById("eImgUrl").value.trim() || "assets/img/nova-logo.jpg";
+        const cat = document.getElementById("eCategory").value;
+        const iso = document.getElementById("eIsoDate").value;
+        openCmsModal("Canlı Haber Önizlemesi (TR & EN)", `
+          <div class="space-y-5">
+            <img src="${img}" onerror="this.onerror=null;this.src='assets/img/nova-logo.jpg'" alt="" class="w-full h-56 object-cover rounded-2xl" />
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="text-[11px] font-extrabold text-nova-navy uppercase mb-2">🇹🇷 Türkçe Yayın Görünümü</div>
+                <div class="text-[11px] font-bold text-slate-400 mb-1">${cat} • ${CMS.formatTurkishDate(iso)}</div>
+                <h4 class="text-base font-black text-nova-navy mb-1.5">${title}</h4>
+                <p class="font-bold text-nova-orange text-xs mb-3">${summary}</p>
+                <div class="text-xs">${CMS.formatRichContent(content)}</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-[#F0F0FF]/60 border border-indigo-200">
+                <div class="text-[11px] font-extrabold text-[#4945FF] uppercase mb-2">🇬🇧 Otomatik İngilizce Görünüm</div>
+                <div class="text-[11px] font-bold text-slate-400 mb-1">English Auto-Translation</div>
+                <h4 class="text-base font-black text-nova-navy mb-1.5">${titleEn || title}</h4>
+                <p class="font-bold text-nova-orange text-xs mb-3">${summaryEn || summary}</p>
+                <div class="text-xs">${CMS.formatRichContent(contentEn || content)}</div>
+              </div>
+            </div>
+          </div>
+        `);
+      });
+
+      document.getElementById("btnPickFromLibrary").addEventListener("click", async () => {
+        const media = await CMS.listAvailableMedia();
+        openCmsModal("Medya Kütüphanesinden Görsel Seç", `
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+            ${media.map((m) => `
+              <button type="button" data-pick-url="${m.url}" class="group rounded-2xl overflow-hidden border border-slate-200 hover:border-[#4945FF] text-left bg-slate-50 transition">
+                <img src="${m.url}" alt="${m.name}" class="w-full h-32 object-cover group-hover:scale-105 transition" />
+                <div class="p-2.5 text-xs font-bold text-slate-700 truncate">${m.name}</div>
+              </button>
+            `).join("")}
+          </div>
+        `);
+        document.querySelectorAll("[data-pick-url]").forEach((b) => {
+          b.addEventListener("click", () => {
+            document.getElementById("eImgUrl").value = b.dataset.pickUrl;
+            document.getElementById("eImgPreview").src = b.dataset.pickUrl;
+            closeCmsModal();
+          });
+        });
+      });
+
+      async function renderMediaLibrary() {
+        const media = await CMS.listAvailableMedia();
+        const grid = document.getElementById("mediaLibGrid");
+        grid.innerHTML = media.map((m) => `
+          <div class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm flex flex-col justify-between">
+            <img src="${m.url}" alt="${m.name}" class="w-full h-40 object-cover bg-slate-900" />
+            <div class="p-3.5 space-y-2">
+              <div class="text-xs font-extrabold text-slate-800 truncate">${m.name}</div>
+              <div class="text-[11px] text-slate-400 truncate">${m.url}</div>
+              <button type="button" data-use-in-new="${m.url}" class="w-full py-1.5 rounded-lg bg-[#F0F0FF] hover:bg-[#4945FF] text-[#4945FF] hover:text-white text-xs font-extrabold transition">Bu Görselle Haber Yaz</button>
+            </div>
+          </div>
+        `).join("");
+
+        grid.querySelectorAll("[data-use-in-new]").forEach((b) => {
+          b.addEventListener("click", () => {
+            openEditor(null);
+            document.getElementById("eImgUrl").value = b.dataset.useInNew;
+            document.getElementById("eImgPreview").src = b.dataset.useInNew;
+          });
+        });
+      }
+
+      document.getElementById("mediaLibUploadInput").addEventListener("change", async (e) => {
+        const files = Array.from(e.target.files || []);
+        for (const f of files) await CMS.uploadMediaFile(f);
+        await renderMediaLibrary();
+        toast(`${files.length} görsel medya kütüphanesine yüklendi!`);
+        e.target.value = "";
+      });
+
+      document.getElementById("btnExportStoreJs").addEventListener("click", async () => {
+        const res = await CMS.exportStoreJsToDisk(newsItems);
+        if (res.ok) toast("haberler-store.js başarıyla kaydedildi!");
+      });
+
+      document.getElementById("btnExportJson").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(newsItems, null, 2)], { type: "application/json;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "prime-nova-haberler.json";
+        a.click();
+      });
+
+      document.getElementById("importJsonInput").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (Array.isArray(parsed)) {
+              newsItems = parsed;
+              await CMS.saveAllNews(newsItems);
+              renderList();
+              toast(`${newsItems.length} haber başarıyla içe aktarıldı!`);
+            }
+          } catch (_) {
+            toast("Geçersiz JSON dosyası.");
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // Ayarlar Sekmesinden Şifre Değiştirme
+      document.getElementById("changePassForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const curP = document.getElementById("curAdminPass").value;
+        const newU = document.getElementById("newAdminUser").value.trim();
+        const p1 = document.getElementById("newAdminPass").value;
+        const p2 = document.getElementById("newAdminPassConfirm").value;
+
+        if (p1 !== p2) {
+          toast("Yeni şifreler birbiriyle eşleşmiyor!");
+          return;
+        }
+        const upd = await CMS.updateAdminCredentials(curP, newU, p1);
+        if (!upd.ok) {
+          toast(upd.error || "Şifre güncellenemedi.");
+          return;
+        }
+        document.getElementById("curAdminPass").value = "";
+        document.getElementById("newAdminPass").value = "";
+        document.getElementById("newAdminPassConfirm").value = "";
+        toast(`Yönetici şifreniz güncellendi${upd.savedToServer ? ' ve diske kaydedildi' : ''}!`);
+      });
+
+      async function initWorkspace(activeUsername) {
+        document.getElementById("newAdminUser").value = activeUsername || "admin";
+        await refreshServerStatus();
+        newsItems = await CMS.fetchNews({ includeDrafts: true });
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const editTarget = urlParams.get("edit");
+        renderList();
+        if (editTarget && newsItems.some((x) => x.id === editTarget)) {
+          openEditor(editTarget);
+        } else if (urlParams.get("new") === "1") {
+          openEditor(null);
+        } else {
+          switchView("list");
+        }
+        if (window.lucide) lucide.createIcons();
+      }
+
+      // Her sayfa açılışında mutlaka şifre ekranıyla başla!
+      await prepareLoginScreen();
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

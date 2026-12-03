@@ -1,0 +1,337 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,500;1,700&display=swap');
+
+:root {
+  --nova-navy: #0D2240;
+  --nova-navy-light: #173866;
+  --nova-navy-dark: #071428;
+  --nova-orange: #F26522;
+  --nova-orange-light: #FF7E3D;
+  --nova-orange-dark: #C94B10;
+  --nova-surface: #F4F6FA;
+  --nova-border: #E2E8F0;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* =========================================================================
+   ŞIK ARKA PLAN KULÜP LOGOSU / ARMASI FİLİGRANI (TÜM SAYFALAR BEYAZ ARKA PLAN)
+========================================================================= */
+body {
+  position: relative;
+  background-color: #ffffff !important;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    url('../img/nova-crest-watermark.png'),
+    url('../img/nova-crest-watermark.png'),
+    url('../img/nova-crest-watermark.png');
+  background-repeat: no-repeat, no-repeat, no-repeat;
+  background-position: 50% 54%, -55px 16%, calc(100% + 55px) 86%;
+  background-size: min(56vw, 520px) auto, 280px auto, 280px auto;
+  opacity: 0.115;
+  filter: saturate(0.96) contrast(1.04);
+}
+
+#nova-header-mount {
+  display: contents;
+}
+
+main,
+#top-ticker,
+header,
+#nova-footer-mount,
+#cmsAppShell,
+#cmsLoginScreen,
+#cmsForceSetupScreen {
+  position: relative;
+  z-index: 1;
+}
+
+header.sticky {
+  position: sticky;
+  z-index: 40;
+}
+
+/* Beyaz ve açık gri sayfa bölümleri opak perde oluşturmaz; beyaz zemin üzerindeki arma net ve şık görünür */
+main > section.bg-white,
+#branch-page-root > section.bg-white {
+  background-color: transparent !important;
+}
+
+main > section.bg-nova-surface,
+#branch-page-root > section.bg-nova-surface {
+  background-color: rgba(244, 246, 250, 0.38) !important;
+}
+
+/* İçerik kartları hafif yarı-saydam cam-beyaz kalarak hem şıklık hem yüksek okunabilirlik sunar */
+main article.bg-white,
+main div.bg-white.rounded-2xl,
+main div.bg-white.rounded-3xl,
+main form.bg-white {
+  background-color: rgba(255, 255, 255, 0.91) !important;
+  backdrop-filter: blur(2px);
+}
+
+#cmsLoginScreen::before,
+#cmsForceSetupScreen::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: url('../img/nova-crest-watermark.png') center / min(65vw, 560px) auto no-repeat;
+  opacity: 0.08;
+  z-index: 0;
+}
+
+#cmsLoginScreen > *,
+#cmsForceSetupScreen > * {
+  position: relative;
+  z-index: 1;
+}
+
+.font-serif-quote {
+  font-family: 'Playfair Display', Georgia, Cambria, serif;
+}
+
+/* Marquee / Top & Bottom Announcement Strips (KSK.org.tr Style) */
+@keyframes novaMarquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.nova-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: novaMarquee 34s linear infinite;
+}
+
+.nova-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* KSK-Style Subtle Chevron / Geometric Light Pattern (True Transparent over White Crest Canvas) */
+.ksk-chevron-bg {
+  background-color: rgba(245, 247, 250, 0.34) !important;
+  background-image:
+    linear-gradient(135deg, rgba(13, 34, 64, 0.028) 25%, transparent 25%),
+    linear-gradient(225deg, rgba(13, 34, 64, 0.028) 25%, transparent 25%),
+    linear-gradient(45deg, rgba(242, 101, 34, 0.022) 25%, transparent 25%),
+    linear-gradient(315deg, rgba(242, 101, 34, 0.022) 25%, transparent 25%);
+  background-position: 28px 0, 28px 0, 0 0, 0 0;
+  background-size: 56px 56px;
+}
+
+/* KSK-Style Diagonal Brushstroke / Streak Gradient + Subtle Oversized Crest Silhouette */
+.nova-brush-banner,
+.nova-brush-reverse {
+  position: relative;
+  overflow: hidden;
+}
+
+.nova-brush-banner::after,
+.nova-brush-reverse::after {
+  content: "";
+  position: absolute;
+  right: -35px;
+  top: 50%;
+  transform: translateY(-50%) rotate(-5deg);
+  width: 440px;
+  height: 370px;
+  background: url('../img/nova-crest-watermark.png') center / contain no-repeat;
+  opacity: 0.085;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.nova-brush-banner > *,
+.nova-brush-reverse > * {
+  position: relative;
+  z-index: 1;
+}
+
+.nova-brush-banner {
+  background:
+    repeating-linear-gradient(
+      -58deg,
+      rgba(255, 255, 255, 0.055) 0px,
+      rgba(255, 255, 255, 0.015) 3px,
+      transparent 3px,
+      transparent 11px
+    ),
+    repeating-linear-gradient(
+      -58deg,
+      rgba(7, 20, 40, 0.22) 0px,
+      rgba(7, 20, 40, 0.22) 7px,
+      transparent 7px,
+      transparent 23px
+    ),
+    radial-gradient(circle at 82% 24%, rgba(255, 126, 61, 0.65) 0%, transparent 48%),
+    linear-gradient(116deg, #071428 0%, #0D2240 42%, #1B3B6B 62%, #D85214 86%, #F26522 100%);
+}
+
+.nova-brush-reverse {
+  background:
+    repeating-linear-gradient(
+      -55deg,
+      rgba(255, 255, 255, 0.065) 0px,
+      rgba(255, 255, 255, 0.015) 2px,
+      transparent 2px,
+      transparent 9px
+    ),
+    repeating-linear-gradient(
+      -55deg,
+      rgba(0, 0, 0, 0.18) 0px,
+      rgba(0, 0, 0, 0.18) 6px,
+      transparent 6px,
+      transparent 19px
+    ),
+    radial-gradient(circle at 18% 18%, rgba(255, 148, 84, 0.55) 0%, transparent 45%),
+    linear-gradient(122deg, #F26522 0%, #C94B10 34%, #132F57 66%, #071428 100%);
+}
+
+/* KSK Branch Card Diagonal Texture */
+.branch-card-orange {
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.06) 0px,
+      rgba(255, 255, 255, 0.06) 8px,
+      transparent 8px,
+      transparent 18px
+    ),
+    linear-gradient(145deg, #FF7A38 0%, #F26522 52%, #C2450C 100%);
+}
+
+.branch-card-navy {
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.045) 0px,
+      rgba(255, 255, 255, 0.045) 8px,
+      transparent 8px,
+      transparent 18px
+    ),
+    linear-gradient(145deg, #173866 0%, #0D2240 55%, #071428 100%);
+}
+
+/* Animated Flag Wave Effect */
+@keyframes waveShimmer {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.nova-flag-wave {
+  background:
+    repeating-linear-gradient(
+      -60deg,
+      rgba(255, 255, 255, 0.05) 0px,
+      rgba(255, 255, 255, 0.05) 12px,
+      transparent 12px,
+      transparent 26px
+    ),
+    linear-gradient(110deg, #F26522, #C94B10, #0D2240, #173866, #F26522);
+  background-size: 100% 100%, 260% 260%;
+  animation: waveShimmer 14s ease-in-out infinite;
+}
+
+/* Dropdown Menus */
+.nav-dropdown-panel {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+}
+
+.nav-dropdown:hover .nav-dropdown-panel,
+.nav-dropdown.open .nav-dropdown-panel {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+/* Audio Equalizer Bars */
+@keyframes eqBounce {
+  0%, 100% { height: 4px; }
+  50% { height: 14px; }
+}
+
+.eq-playing span:nth-child(1) { animation: eqBounce 0.55s ease-in-out infinite; }
+.eq-playing span:nth-child(2) { animation: eqBounce 0.42s ease-in-out infinite 0.14s; }
+.eq-playing span:nth-child(3) { animation: eqBounce 0.68s ease-in-out infinite 0.28s; }
+
+/* Modula-style Masonry / Grid Gallery Cards */
+.modula-grid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .modula-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .modula-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: 220px;
+  }
+  .modula-item-featured {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+  .modula-item-wide {
+    grid-column: span 2;
+  }
+}
+
+/* Hide scrollbars cleanly */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* SportsPress Score Badge Pulse */
+.sp-score-pill {
+  background: linear-gradient(135deg, #F26522 0%, #D94E0F 100%);
+  box-shadow: 0 4px 14px rgba(242, 101, 34, 0.35);
+}
+
+/* Explicit Club Color Fallbacks (Guaranteed Prime Nova Palette) */
+.bg-nova-navy { background-color: #0D2240; }
+.bg-nova-navyLight { background-color: #173866; }
+.bg-nova-navyDark { background-color: #071428; }
+.bg-nova-orange { background-color: #F26522; }
+.bg-nova-orangeLight { background-color: #FF7E3D; }
+.bg-nova-orangeDark { background-color: #C94B10; }
+.bg-nova-surface { background-color: #F4F6FA; }
+.text-nova-navy { color: #0D2240; }
+.text-nova-orange { color: #F26522; }
+.text-nova-orangeDark { color: #C94B10; }
+.border-nova-navy { border-color: #0D2240; }
+.border-nova-orange { border-color: #F26522; }
+.hover\:bg-nova-navy:hover { background-color: #0D2240; }
+.hover\:bg-nova-orange:hover { background-color: #F26522; }
+.hover\:text-nova-navy:hover { color: #0D2240; }
+.hover\:text-nova-orange:hover { color: #F26522; }
+.hover\:border-nova-orange:hover { border-color: #F26522; }
+
+/* Print Friendly Rules (Tüzük & Başvuru Belgesi) */
+@media print {
+  header, footer, #top-ticker, #bottom-ticker, #floatingPlayer, .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+}
