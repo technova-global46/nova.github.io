@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fikstür, Puan Durumu &amp; Salon Takvimi | Prime Nova Spor Kulübü</title>
+  <link rel="icon" href="assets/img/nova-logo.jpg" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="assets/css/nova.css" />
+  <script src="galeri/galeri-listesi.js"></script>
+  <script src="assets/js/nova-data.js"></script>
+  <script src="assets/js/nova-i18n.js"></script>
+  <script src="assets/js/nova-app.js"></script>
+</head>
+<body class="bg-white text-slate-900 antialiased overflow-x-hidden">
+  <div id="nova-header-mount"></div>
+
+  <main>
+    <section class="nova-brush-banner text-white py-12 sm:py-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <span class="inline-block px-3 py-1 rounded-full bg-nova-orange text-xs font-extrabold uppercase tracking-wider mb-3" data-i18n="fixHeroBadge">SPORTSPRESS &amp; THE EVENTS CALENDAR</span>
+        <h1 class="text-3xl sm:text-5xl font-black tracking-tight" data-i18n="fixHeroTitle">Fikstür, Skorlar &amp; Puan Durumu</h1>
+        <p class="text-white/85 text-sm sm:text-base mt-2 max-w-2xl" data-i18n="fixHeroDesc">Oynanan maçların detaylı skor kartları, yaklaşan müsabakalar, lig sıralamaları ve Final Okulları Spor Salonu turnuva takvimi.</p>
+      </div>
+    </section>
+
+    <section class="py-14 bg-white border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-sp-branch="Basketbol" class="sp-branch-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-extrabold bg-nova-orange text-white shadow transition">🏀 <span data-i18n="tabBasket">Basketbol</span></button>
+            <button type="button" data-sp-branch="Voleybol" class="sp-branch-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-nova-surface text-nova-navy hover:bg-nova-navy hover:text-white transition">🏐 <span data-i18n="tabVolley">Voleybol</span></button>
+            <button type="button" data-sp-branch="GYMball" class="sp-branch-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-nova-surface text-nova-navy hover:bg-nova-navy hover:text-white transition">⚡ <span data-i18n="tabGym">GYMball</span></button>
+            <button type="button" data-sp-branch="Tenis" class="sp-branch-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-nova-surface text-nova-navy hover:bg-nova-navy hover:text-white transition">🎾 <span data-i18n="tabTennis">Tenis</span></button>
+          </div>
+          <a href="https://maps.app.goo.gl/t3p4Ksqc9mzers7J6" target="_blank" rel="noopener noreferrer" class="text-xs font-extrabold text-nova-navy hover:text-nova-orange underline" data-i18n="homeCourtLink">📍 İç Saha: Final Okulları Spor Salonu →</a>
+        </div>
+
+        <div id="spFullContainer" class="space-y-10"></div>
+      </div>
+    </section>
+
+    <section id="takvim" class="py-16 ksk-chevron-bg">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div>
+            <span class="text-xs font-extrabold text-nova-orange uppercase tracking-widest" data-i18n="ecModuleBadge">THE EVENTS CALENDAR MODÜLÜ</span>
+            <h2 class="text-2xl sm:text-4xl font-black text-nova-navy mt-1" data-i18n="ecTitle">Antrenman &amp; Turnuva Takvimi</h2>
+            <p class="text-sm text-slate-600 mt-1" data-i18n="ecSub">Final Okulları Spor Salonu özel turnuva günleri, seçmeler ve resmi müsabaka takvimi</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-ev-filter="all" class="ev-filter-btn px-4 py-1.5 rounded-full text-xs font-extrabold bg-nova-navy text-white" data-i18n="allEventsBtn">Tüm Etkinlikler</button>
+            <button type="button" data-ev-filter="Basketbol" class="ev-filter-btn px-4 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700" data-i18n="tabBasket">Basketbol</button>
+            <button type="button" data-ev-filter="Voleybol" class="ev-filter-btn px-4 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700" data-i18n="tabVolley">Voleybol</button>
+            <button type="button" data-ev-filter="GYMball" class="ev-filter-btn px-4 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700" data-i18n="tabGym">GYMball</button>
+            <button type="button" data-ev-filter="Tenis" class="ev-filter-btn px-4 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700" data-i18n="tabTennis">Tenis</button>
+          </div>
+        </div>
+
+        <div id="eventsListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="nova-footer-mount"></div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const I18N = window.NOVA_I18N;
+      let curBranch = "Basketbol";
+      let evFilter = "all";
+      const spEl = document.getElementById("spFullContainer");
+      const evContainer = document.getElementById("eventsListContainer");
+
+      function renderSP() {
+        const locData = I18N.getLocalizedData();
+        const sp = locData.sportsPress[curBranch];
+        spEl.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div class="space-y-4">
+              <h2 class="text-base font-black text-nova-navy uppercase tracking-wider flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-nova-orange"></span> ${I18N.t("playedScoresTitle")}
+              </h2>
+              ${sp.playedMatches.map((m) => `
+                <div class="rounded-3xl bg-nova-navy text-white p-5 shadow-lg border-l-8 border-nova-orange">
+                  <div class="flex items-center justify-between text-xs text-orange-200 font-bold mb-3">
+                    <span>📅 ${m.date} • 📍 ${m.venue}</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-nova-orange text-white font-black text-[11px]">${m.status}</span>
+                  </div>
+                  <div class="grid grid-cols-3 items-center gap-2 text-center bg-white/5 rounded-2xl p-3.5">
+                    <div class="font-extrabold text-sm sm:text-base text-left">${m.home}</div>
+                    <div><span class="sp-score-pill inline-block px-4 py-1.5 rounded-xl font-black text-base sm:text-lg text-white">${m.score}</span></div>
+                    <div class="font-extrabold text-sm sm:text-base text-right">${m.away}</div>
+                  </div>
+                  <div class="mt-2.5 text-xs text-slate-300 font-medium">${I18N.t("periodSetDetail")} <strong class="text-white">${m.periods}</strong></div>
+                </div>
+              `).join("")}
+            </div>
+
+            <div class="space-y-4">
+              <h2 class="text-base font-black text-nova-navy uppercase tracking-wider flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-nova-navy"></span> ${I18N.t("upcomingScheduleTitle")}
+              </h2>
+              ${sp.upcomingMatches.map((u) => `
+                <div class="rounded-3xl bg-white border-2 border-slate-200 hover:border-nova-orange p-5 transition flex flex-col justify-between gap-3 shadow-sm">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold text-nova-orange">${u.date} • ${I18N.t("hourPrefix")} ${u.time}</span>
+                    <span class="px-3 py-1 rounded-full bg-nova-navy text-white text-[11px] font-extrabold">${u.tag}</span>
+                  </div>
+                  <div class="text-lg font-black text-nova-navy">${u.home} <span class="text-nova-orange mx-1">vs</span> ${u.away}</div>
+                  <div class="flex items-center justify-between text-xs text-slate-600 pt-2 border-t border-slate-200">
+                    <span>📍 ${u.venue}</span>
+                    <a href="${window.NOVA_DATA.club.mapUrl}" target="_blank" rel="noopener noreferrer" class="font-extrabold text-nova-orange hover:underline">${I18N.t("directionsLink")}</a>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div>
+            <h2 class="text-lg font-black text-nova-navy mb-4">${sp.leagueName} ${I18N.t("standingsSuffix")}</h2>
+            <div class="overflow-x-auto rounded-3xl border border-slate-200 shadow-sm bg-white">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="bg-nova-navy text-white text-xs uppercase">
+                  <tr>
+                    <th class="px-5 py-4">${I18N.t("thRankFull")}</th>
+                    <th class="px-5 py-4">${I18N.t("thTeamFull")}</th>
+                    <th class="px-4 py-4 text-center">${I18N.t("thPlayedFull")}</th>
+                    <th class="px-4 py-4 text-center">${I18N.t("thWonFull")}</th>
+                    <th class="px-4 py-4 text-center">${I18N.t("thLostFull")}</th>
+                    <th class="px-4 py-4 text-center">${I18N.t("thDiffLong")}</th>
+                    <th class="px-5 py-4 text-center">${I18N.t("thPtsLong")}</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 bg-white">
+                  ${sp.standings.map((r) => `
+                    <tr class="${r.highlight ? 'bg-orange-50 font-extrabold text-nova-navy' : 'text-slate-700 hover:bg-slate-50'}">
+                      <td class="px-5 py-3.5 font-black">${r.pos}</td>
+                      <td class="px-5 py-3.5">${r.highlight ? '🦉 ' : ''}${r.team}</td>
+                      <td class="px-4 py-3.5 text-center">${r.o}</td>
+                      <td class="px-4 py-3.5 text-center text-emerald-700 font-bold">${r.g}</td>
+                      <td class="px-4 py-3.5 text-center text-rose-600">${r.m}</td>
+                      <td class="px-4 py-3.5 text-center text-xs">${r.av}</td>
+                      <td class="px-5 py-3.5 text-center"><span class="px-3 py-1 rounded-full ${r.highlight ? 'bg-nova-orange text-white' : 'bg-slate-100 text-nova-navy'} font-black">${r.p}</span></td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderEvents() {
+        const locData = I18N.getLocalizedData();
+        const list = evFilter === "all"
+          ? locData.eventsCalendar
+          : locData.eventsCalendar.filter((e) => e.branch === evFilter || e.branch === "Tüm Branşlar");
+
+        evContainer.innerHTML = list.map((ev) => `
+          <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm hover:shadow-md hover:border-nova-orange transition flex items-start gap-4">
+            <div class="w-16 h-16 rounded-2xl bg-nova-navy text-white flex flex-col items-center justify-center shrink-0 border-b-4 border-nova-orange">
+              <span class="text-xl font-black leading-none">${ev.day}</span>
+              <span class="text-[10px] font-extrabold text-orange-200 mt-0.5">${ev.month}</span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2 text-[11px] font-extrabold mb-1">
+                <span class="px-2.5 py-0.5 rounded-full bg-orange-100 text-nova-orangeDark">${ev.branchLabel || I18N.translateBranchLabel(ev.branch)}</span>
+                <span class="text-slate-500">${ev.type} • ${ev.time}</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-black text-nova-navy leading-snug">${ev.title}</h3>
+              <div class="text-xs text-slate-500 mt-1.5 flex items-center justify-between">
+                <span>📍 ${ev.venue}</span>
+                <a href="on-kayit.html" class="text-nova-orange font-bold hover:underline">${I18N.t("joinInfoLink")}</a>
+              </div>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      function renderAll() {
+        I18N.applyDomTranslations();
+        document.title = I18N.getLang() === "en"
+          ? "Fixtures, Standings & Calendar | Prime Nova Sports Club"
+          : "Fikstür, Puan Durumu & Salon Takvimi | Prime Nova Spor Kulübü";
+        renderSP();
+        renderEvents();
+      }
+
+      document.querySelectorAll(".sp-branch-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          curBranch = btn.dataset.spBranch;
+          document.querySelectorAll(".sp-branch-btn").forEach((b) => {
+            b.className = b.dataset.spBranch === curBranch
+              ? "sp-branch-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-extrabold bg-nova-orange text-white shadow transition"
+              : "sp-branch-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-nova-surface text-nova-navy hover:bg-nova-navy hover:text-white transition";
+          });
+          renderSP();
+        });
+      });
+
+      document.querySelectorAll(".ev-filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          evFilter = btn.dataset.evFilter;
+          document.querySelectorAll(".ev-filter-btn").forEach((b) => {
+            b.className = b.dataset.evFilter === evFilter
+              ? "ev-filter-btn px-4 py-1.5 rounded-full text-xs font-extrabold bg-nova-navy text-white"
+              : "ev-filter-btn px-4 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700";
+          });
+          renderEvents();
+        });
+      });
+
+      window.addEventListener("nova:lang-changed", renderAll);
+      renderAll();
+    });
+  </script>
+</body>
+</html>
